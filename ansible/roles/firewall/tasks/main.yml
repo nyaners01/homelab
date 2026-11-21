@@ -1,5 +1,5 @@
 ---
-- name: nftables установлен
+- name: nftables установлен  # noqa: name[casing]
   ansible.builtin.apt:
     name: nftables
     state: present

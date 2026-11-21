@@ -13,7 +13,7 @@
         apps: {{ apps_names | join(', ') }}
         backup_extra_dirs: {{ dirs_names | join(', ') }}
 
-- name: sqlite3 для онлайн-копий баз
+- name: sqlite3 для онлайн-копий баз  # noqa: name[casing]
   ansible.builtin.apt:
     name: sqlite3
     state: present

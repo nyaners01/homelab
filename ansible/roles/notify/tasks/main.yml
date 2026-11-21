@@ -1,5 +1,5 @@
 ---
-- name: curl для запросов к Telegram API
+- name: curl для запросов к Telegram API  # noqa: name[casing]
   ansible.builtin.apt:
     name: curl
     state: present
