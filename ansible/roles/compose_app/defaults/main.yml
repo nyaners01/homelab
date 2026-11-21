@@ -1,7 +1,7 @@
 ---
 # Роль вызывается для одного приложения из списка apps (vars.yml),
-# описание приложения приходит в переменной app.
+# описание приложения приходит в переменной compose_app.
 
 # Пересоздать контейнер, даже если compose и env не менялись:
-# -e app_recreate=true. Нужно, например, после смены настроек логов Docker.
-app_recreate: false
+# -e compose_app_force_recreate=true. Нужно, например, после смены настроек логов Docker.
+compose_app_force_recreate: false

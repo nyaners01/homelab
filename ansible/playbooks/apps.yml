@@ -9,6 +9,6 @@
         name: compose_app
       loop: "{{ apps }}"
       loop_control:
-        loop_var: app
-        label: "{{ app.name }}"
-      when: app_filter is not defined or app.name == app_filter
+        loop_var: compose_app
+        label: "{{ compose_app.name }}"
+      when: app_filter is not defined or compose_app.name == app_filter

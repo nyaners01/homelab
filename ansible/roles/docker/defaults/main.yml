@@ -10,7 +10,7 @@ docker_packages:
 docker_daemon_config:
   # Ротация логов контейнеров: без неё json-логи растут бесконечно,
   # а это лишний износ SD-карты. Действует только на новые контейнеры,
-  # существующие нужно пересоздать: apps.yml -e app_recreate=true
+  # существующие нужно пересоздать: apps.yml -e compose_app_force_recreate=true
   log-driver: json-file
   log-opts:
     max-size: 10m

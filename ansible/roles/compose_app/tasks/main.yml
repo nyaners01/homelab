@@ -1,12 +1,12 @@
 ---
-- name: "{{ app.name }}: пути"
+- name: "Пути {{ compose_app.name }}"
   ansible.builtin.set_fact:
-    app_dir: "{{ apps_base_dir }}/{{ app.name }}"
-    app_src: "{{ homelab_services_dir }}/apps/{{ app.name }}"
+    compose_app_dir: "{{ apps_base_dir }}/{{ compose_app.name }}"
+    compose_app_src: "{{ homelab_services_dir }}/apps/{{ compose_app.name }}"
 
-- name: "{{ app.name }}: каталог приложения"
+- name: "Каталог приложения ({{ compose_app.name }})"
   ansible.builtin.file:
-    path: "{{ app_dir }}"
+    path: "{{ compose_app_dir }}"
     state: directory
     owner: root
     group: root
@@ -15,35 +15,35 @@
 # Пустой data означает пустое хранилище у vaultwarden и пустую базу у бота.
 # Данные появляются только через восстановление из бэкапа,
 # роль сама их никогда не создаёт.
-- name: "{{ app.name }}: проверить каталог данных"
+- name: "Проверить каталог данных ({{ compose_app.name }})"
   ansible.builtin.stat:
-    path: "{{ app_dir }}/data"
-  register: app_data
+    path: "{{ compose_app_dir }}/data"
+  register: compose_app_data
 
-- name: "{{ app.name }}: данные на месте"
+- name: "Данные на месте ({{ compose_app.name }})"
   ansible.builtin.assert:
     that:
-      - app_data.stat.exists
-      - app_data.stat.isdir
+      - compose_app_data.stat.exists
+      - compose_app_data.stat.isdir
     fail_msg: >-
-      Нет каталога {{ app_dir }}/data. Восстанови данные из бэкапа,
+      Нет каталога {{ compose_app_dir }}/data. Восстанови данные из бэкапа,
       пустой каталог роль не создаёт.
     quiet: true
 
-- name: "{{ app.name }}: docker-compose.yaml"
+- name: "docker-compose.yaml {{ compose_app.name }}"  # noqa: name[casing]
   ansible.builtin.copy:
-    src: "{{ app_src }}/docker-compose.yaml"
-    dest: "{{ app_dir }}/docker-compose.yaml"
+    src: "{{ compose_app_src }}/docker-compose.yaml"
+    dest: "{{ compose_app_dir }}/docker-compose.yaml"
     owner: root
     group: root
     mode: "0644"
 
 # diff: false, иначе --diff напечатает токены открытым текстом
-- name: "{{ app.name }}: env с секретами"
+- name: "env с секретами ({{ compose_app.name }})"  # noqa: name[casing]
   diff: false
   ansible.builtin.template:
-    src: "{{ app_src }}/templates/{{ app.env_template }}"
-    dest: "{{ app_dir }}/{{ app.env_file }}"
+    src: "{{ compose_app_src }}/templates/{{ compose_app.env_template }}"
+    dest: "{{ compose_app_dir }}/{{ compose_app.env_file }}"
     owner: root
     group: root
     mode: "0600"
@@ -52,10 +52,10 @@
 # Образы только скачиваются, на сервере ничего не собирается.
 # Образ скачивается, только если его нет локально, поэтому версию
 # задаёт тег в compose.
-- name: "{{ app.name }}: запущен"
+- name: "Приложение запущено ({{ compose_app.name }})"
   community.docker.docker_compose_v2:
-    project_src: "{{ app_dir }}"
+    project_src: "{{ compose_app_dir }}"
     state: present
     build: never
     pull: missing
-    recreate: "{{ 'always' if app_recreate | bool else 'auto' }}"
+    recreate: "{{ 'always' if compose_app_force_recreate | bool else 'auto' }}"
