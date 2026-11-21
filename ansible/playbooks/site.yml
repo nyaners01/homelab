@@ -1,8 +1,14 @@
 ---
 # Всё целиком, в порядке зависимостей
-- import_playbook: docker.yml
-- import_playbook: tls.yml
-- import_playbook: nginx.yml
-- import_playbook: apps.yml
-- import_playbook: backup.yml
-- import_playbook: hardening.yml
+- name: Установка docker
+  ansible.builtin.import_playbook: docker.yml
+- name: Установка сертификатов
+  ansible.builtin.import_playbook: tls.yml
+- name: Установка nginx
+  ansible.builtin.import_playbook: nginx.yml
+- name: Деплой приложений
+  ansible.builtin.import_playbook: apps.yml
+- name: Бэкапы
+  ansible.builtin.import_playbook: backup.yml
+- name: Базовая настройка безопасности (ssh, firewall...)
+  ansible.builtin.import_playbook: hardening.yml
