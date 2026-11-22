@@ -2,5 +2,4 @@
 profile: production
 
 warn_list:
-  - name[casing]  # Названия файлов или пакетов стоит писать в оригинальном формате
   - experemental  # Для новых фич линтинга
