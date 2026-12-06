@@ -1,0 +1,82 @@
+name: Ansible CI
+run-name: ${{ github.actor }} is testing out Ansible
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  lint:
+    name: Проверка ansible-lint --production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: 2026.11.10
+          install: true
+          cache: true
+
+      - run: echo "Install collections"
+
+      - name: Cache collections
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: ansible-collections-cache
+        with:
+          path: ~/.ansible/collections
+          key: ansible-collections-${{ hashFiles('ansible/requirements.yml') }}
+          restore-keys: |
+            ansible-collections-
+
+      - name: Should install ansible collections
+        env:
+          CACHE_HIT: ${{ steps.ansible-collections-cache.outputs.cache-hit }}
+        run: |
+          if [[ "$CACHE_HIT" == "true" ]]; then
+            echo "Chache found. Skip install."
+          else
+            echo "Chache not found. Install collections."
+          fi
+
+      - name: Install ansible collections
+        if: steps.ansible-collections-cache.outputs.cache-hit != 'true'
+        run: ansible-galaxy collection install -r ansible/requirements.yml
+
+      - name: Yamllint
+        id: yamllint
+        run: yamllint .
+      
+      - name: Yamllint result
+        if: ${{ !cancelled() && steps.yamllint.outcome == 'failure' }}
+        env:
+          RESULT: ${{ steps.yamllint.outcome == 'failure' }}
+        run: echo "Yamllint result is $RESULT"
+
+      - name: Upload yamllint report
+        if: ${{ !cancelled() && steps.yamllint.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: yamllint-output
+          path: yamllint.sarif
+
+      - name: ansible-lint
+        id: ansible-lint
+        run: ansible-lint --profile production --sarif-file lint.sarif
+
+      - name: ansible-lint result
+        if: ${{ !cancelled() && steps.ansible-lint.outcome == 'failure' }}
+        env:
+          RESULT: ${{ steps.ansible-lint.outcome == 'failure' }}
+        run: echo "ansible-lint result is $RESULT"
+
+      - name: Upload lint report
+        if: ${{ !cancelled() && steps.ansible-lint.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ansible-lint-output
+          path: ansible-lint.sarif

@@ -1,5 +1,2 @@
 ---
 profile: production
-
-warn_list:
-  - experemental  # Для новых фич линтинга
