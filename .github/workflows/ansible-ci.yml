@@ -45,24 +45,27 @@ jobs:
         if: steps.ansible-collections-cache.outputs.cache-hit != 'true'
         run: ansible-galaxy collection install -r ansible/requirements.yml
 
+      - name: Reports dir
+        run: mkdir -p ./reports
+
       - name: Yamllint
         id: yamllint
-        run: yamllint .
+        run: yamllint . > ./reports/yamllint.txt
 
       - name: Upload yamllint report
         if: ${{ !cancelled() && steps.yamllint.outcome == 'failure' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: yamllint-output
-          path: yamllint.sarif
+          path: ./reports/yamllint.sarif
 
       - name: ansible-lint
         id: ansible-lint
-        run: ansible-lint --profile production --sarif-file lint.sarif
+        run: ansible-lint --profile production --sarif-file ./reports/lint.sarif
 
       - name: Upload lint report
         if: ${{ !cancelled() && steps.ansible-lint.outcome == 'failure' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ansible-lint-output
-          path: ansible-lint.sarif
+          path: ./reports/ansible-lint.sarif
