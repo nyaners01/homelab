@@ -4,3 +4,6 @@ python = "3.15"
 "pipx:ansible-lint" = "26.11.0"
 "pipx:yamllint" = "1.38.0"
 jactionlint = "2.7.1"
+
+[env]
+ANSIBLE_CONFIG = "{{config_root}}/ansible/ansible.cfg"
