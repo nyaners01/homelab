@@ -1,6 +1,6 @@
 ---
 name: Ansible CI
-run-name: ${{ github.actor }} is testing out Ansible
+run-name: ${{ github.actor }} lint Ansible
 on:
   push:
     branches: [master]
@@ -8,10 +8,14 @@ on:
     branches: [master]
 permissions:
   contents: read
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
 jobs:
   lint:
-    name: Проверка ansible-lint --production
+    name: Проверка lint
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out repository code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -24,7 +28,7 @@ jobs:
           cache: true
 
       - name: Cache collections
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         id: ansible-collections-cache
         with:
           path: ~/.ansible/collections
@@ -32,19 +36,16 @@ jobs:
           restore-keys: |
             ansible-collections-
 
-      - name: Should install ansible collections
-        env:
-          CACHE_HIT: ${{ steps.ansible-collections-cache.outputs.cache-hit }}
-        run: |
-          if [[ "$CACHE_HIT" == "true" ]]; then
-            echo "Chache found. Skip install."
-          else
-            echo "Chache not found. Install collections."
-          fi
-
       - name: Install ansible collections
         if: steps.ansible-collections-cache.outputs.cache-hit != 'true'
         run: ansible-galaxy collection install -r ansible/requirements.yml
+      
+      - name: Save ansible collections cahce
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        if: ${{ steps.ansible-collections-cache.outputs.cache-hit != 'true' }}
+        with:
+          path: ~/.ansible/collections
+          key: ${{ steps.ansible-collections-cache.outputs.cache-primary-key }}
 
       - name: Reports dir
         run: mkdir -p ./reports
@@ -61,8 +62,9 @@ jobs:
           path: ./reports/yamllint.txt
 
       - name: ansible-lint
+        if: ${{ !cancelled() && steps.yamllint.outcome != 'skipped' }}
         id: ansible-lint
-        run: ansible-lint --project-dir ./ansible --profile production --sarif-file ./reports/ansible-lint.sarif
+        run: ansible-lint --profile production --sarif-file ./reports/ansible-lint.sarif
 
       - name: Upload lint report
         if: ${{ !cancelled() && steps.ansible-lint.outcome == 'failure' }}
