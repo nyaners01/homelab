@@ -6,3 +6,6 @@
 
 # ci outcomes
 reports
+
+# ansible-lint outcomes
+.ansible
