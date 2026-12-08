@@ -1,4 +1,3 @@
----
 name: Ansible CI
 run-name: ${{ github.actor }} lint Ansible
 on:
