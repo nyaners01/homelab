@@ -70,7 +70,7 @@ jobs:
         id: ansible-lint
         env:
           VAULT_SECRET: $RUNNER_TEMP/vault-pass.txt
-        run: ANSIBLE_VAULT_PASSWORD_FILE=$VAULT_FILE ansible-lint --profile production --sarif-file ./reports/ansible-lint.sarif
+        run: ANSIBLE_VAULT_PASSWORD_FILE=$VAULT_SECRET ansible-lint --profile production --sarif-file ./reports/ansible-lint.sarif
 
       - name: Upload lint report
         if: ${{ !cancelled() && steps.ansible-lint.outcome == 'failure' }}
