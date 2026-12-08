@@ -68,10 +68,8 @@ jobs:
       - name: ansible-lint
         if: ${{ !cancelled() && steps.yamllint.outcome != 'skipped' }}
         id: ansible-lint
-        env:
-          VAULT_SECRET: ${{ env.RUNNER_TEMP }}/vault-pass.txt
         run: >
-          ANSIBLE_VAULT_PASSWORD_FILE=$VAULT_SECRET
+          ANSIBLE_VAULT_PASSWORD_FILE="$RUNNER_TEMP/vault-pass.txt"
           ansible-lint
           --profile production
           --sarif-file ./reports/ansible-lint.sarif
