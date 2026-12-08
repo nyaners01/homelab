@@ -47,6 +47,9 @@ jobs:
           path: ~/.ansible/collections
           key: ${{ steps.ansible-collections-cache.outputs.cache-primary-key }}
 
+      - name: Create fake vault password file
+        run: echo "ci-dummy" > $RUNNER_TEMP/vault-pass.txt
+
       - name: Reports dir
         run: mkdir -p ./reports
 
@@ -61,9 +64,6 @@ jobs:
         with:
           name: yamllint-output
           path: ./reports/yamllint.txt
-
-      - name: Create fake vault password file
-        run: echo "ci-dummy" > $RUNNER_TEMP/vault-pass.txt
 
       - name: ansible-lint
         if: ${{ !cancelled() && steps.yamllint.outcome != 'skipped' }}
