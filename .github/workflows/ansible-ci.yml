@@ -69,7 +69,7 @@ jobs:
         if: ${{ !cancelled() && steps.yamllint.outcome != 'skipped' }}
         id: ansible-lint
         env:
-          VAULT_SECRET: $RUNNER_TEMP/vault-pass.txt
+          VAULT_SECRET: ${{ $RUNNER_TEMP/vault-pass.txt }}
         run: >
           ANSIBLE_VAULT_PASSWORD_FILE=$VAULT_SECRET
           ansible-lint
