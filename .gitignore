@@ -3,3 +3,9 @@
 
 # Пароль от Ansible Vault никогда не коммитим
 .*vault-pass
+
+# ci outcomes
+reports
+
+# ansible-lint outcomes
+.ansible

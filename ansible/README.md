@@ -60,6 +60,8 @@ chmod 600 ~/.ssh/id_ed25519
 ssh-keyscan 192.168.1.226 >> ~/.ssh/known_hosts
 ```
 
+**Версия Ansible.** ansible-core 2.22.0.
+
 **Коллекции.**
 
 ```sh
@@ -103,7 +105,7 @@ ansible-playbook playbooks/site.yml --diff
 ```
 
 Одно приложение: `-e app_filter=vaultwarden`. Пересоздать контейнеры,
-например после смены настроек логов Docker: `-e app_recreate=true`.
+например после смены настроек логов Docker: `-e compose_app_force_recreate=true`.
 
 **Файрвол применяется со страховкой.** Перед загрузкой новых правил ставится
 таймер, который снимет их через 5 минут. После загрузки Ansible открывает
