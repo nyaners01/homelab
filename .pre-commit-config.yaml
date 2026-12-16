@@ -16,7 +16,7 @@ repos:
       - id: ansible-lint
         name: Check ansible syntax errors
         language: unsupported
-        entry: ansible-lint --profile production
+        entry: mise exec -- ansible-lint --profile production
         files: '^ansible/|^mise\.toml$|^\.yamllint\.yml$|^\.ansible-lint\.yml$'
         pass_filenames: false
       - id: vault-diff
