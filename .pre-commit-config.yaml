@@ -8,3 +8,20 @@ repos:
         language: unsupported
         entry: gitleaks git --pre-commit --redact --staged --verbose
         pass_filenames: false
+      - id: yamllint
+        name: Check yamls
+        language: unsupported
+        entry: yamllint
+        types: [file, yaml]
+      - id: ansible-lint
+        name: Check ansible syntax errors
+        language: unsupported
+        entry: ansible-lint --profile production
+        files: '^ansible/|^mise\.toml$|^\.yamllint\.yml$|^\.ansible-lint\.yml$'
+        pass_filenames: false
+      - id: vault-diff
+        name: Check vault.example.yml and vault.yml diff
+        language: unsupported
+        entry: scripts/check-vault-keys.sh
+        files: '^ansible/vault\.example\.yml$|^ansible/inventory/group_vars/all/vault\.yml$'
+        pass_filenames: false
