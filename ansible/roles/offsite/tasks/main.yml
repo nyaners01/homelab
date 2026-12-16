@@ -1,3 +1,4 @@
+---
 - name: Каталог rclone
   ansible.builtin.file:
     path: "{{ offsite_cache_dir }}"
@@ -6,15 +7,15 @@
     group: root
     mode: "0700"
 
-- name: deb пакет rclone
+- name: deb пакет rclone  # noqa: name[casing]
   ansible.builtin.get_url:
-    url: https://github.com/rclone/rclone/releases/download/{{ offsite_rclone_version }}/rclone-{{ offsite_rclone_version }}-linux-arm64.deb
-    checksum: sha256:https://github.com/rclone/rclone/releases/download/{{ offsite_rclone_version }}/SHA256SUMS
+    url: "{{ offsite_rclone_release_url }}/rclone-{{ offsite_rclone_version }}-linux-arm64.deb"
+    checksum: "sha256:{{ offsite_rclone_release_url }}/SHA256SUMS"
     dest: "{{ offsite_deb_dest }}"
     mode: '0600'
   ignore_errors: "{{ ansible_check_mode }}"
 
-- name: rclone из релиза на GitHub
+- name: rclone из релиза на GitHub  # noqa: name[casing]
   ansible.builtin.apt:
     deb: "{{ offsite_deb_dest }}"
     allow_downgrade: true
