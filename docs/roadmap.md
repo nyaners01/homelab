@@ -286,16 +286,19 @@ immutable backup и как его получить на обычном обла�
   5): на Orange Pi с 4 ГБ он не помещается. Записать решение в plan.md,
   раздел «Отложенные решения»: что где живёт, почему и при каком условии
   пересматривается.
-- `.github/workflows/ci.yml` с job `lint` и `check` (`needs: lint`):
-  `yamllint`, `ansible-lint` с профилем `production`, `ansible-playbook
-  playbooks/site.yml --syntax-check`. Инструменты ставятся через pip в
+- `.github/workflows/ci.yml` с одним job `lint`: `yamllint`, `ansible-lint`
+  с профилем `production`. Отдельного job с `ansible-playbook
+  playbooks/site.yml --syntax-check` нет: ansible-lint сам прогоняет
+  syntax-check каждого плейбука (решение 22.11.2026 в plan.md, «CI: один
+  job lint вместо lint и check»). Инструменты ставятся через pip в
   шагах job, а не готовыми actions — версии видны и закреплены. Коллекции
   через `actions/cache` с ключом по `hashFiles` от `requirements.yml`,
   отчёт линтера через `actions/upload-artifact`. Триггеры `on:` так, чтобы
   workflow шёл на PR и на `master`, но не дважды на одном коммите. Vault в
-  CI не расшифровывается: `vault.yml` подменяется на `vault.example.yml`,
-  пароль — фиктивный файл через `ANSIBLE_VAULT_PASSWORD_FILE`. `permissions:
-  contents: read` на уровне workflow — минимальные права `GITHUB_TOKEN`.
+  CI не расшифровывается: пароль — фиктивный файл через
+  `ANSIBLE_VAULT_PASSWORD_FILE`, `vault.yml` не подменяется (решение
+  09.12.2026 в plan.md). Настоящий `vault.yml` проверяет pre-commit.
+  `permissions: contents: read` на уровне workflow — минимальные права `GITHUB_TOKEN`.
 - `.yamllint.yml`, `.ansible-lint`, `.pre-commit-config.yaml` с теми же
   проверками плюс `gitleaks`, чтобы секрет не ушёл в git раньше, чем его
   поймает `.gitignore`. Один раз прогнать `gitleaks` по всей истории.
@@ -306,7 +309,7 @@ immutable backup и как его получить на обычном обла�
   или отключать, и почему. Список отключённых правил с причинами —
   в `.ansible-lint` комментариями.
 - Защита `master` через Ruleset (Settings → Rules): PR обязателен,
-  обязательные status checks `lint` и `check`, запрет force push и
+  обязательный status check `lint`, запрет force push и
   удаления, пустой bypass list — правило действует и на владельца.
 - Бейдж статуса workflow в README.
 - Шпаргалка GitLab CI в `docs/notes/01-ci.md`: тот же пайплайн, переведённый
@@ -866,7 +869,10 @@ OpenVPN; как ограничить VPN-клиента одной сетью; �
   Vault — секрет окружения `production`, у окружения deployment branches
   только `master`: job из любой другой ветки секрет не получит. Решить,
   откуда пароль берёт job с `--check` (отдельное окружение `check`, нужен ли
-  ему required reviewer). Job с `--check` — обязательный status check в
+  ему required reviewer). `needs` работает только внутри одного workflow:
+  решить, становится ли job с `--check` вторым job в `ci.yml` с `needs:
+  lint` или остаётся в `deploy.yml` (этап 1 отложил практику `needs` сюда).
+  Job с `--check` — обязательный status check в
   Ruleset `master`: так правило «любое изменение сначала `--check --diff`»
   выполняется автоматически.
 - `healthcheck` в compose у vaultwarden и find-air и `wait: true` в
