@@ -1,5 +1,7 @@
 # homelab
 
+[![Ansible CI](https://github.com/nyaners01/homelab/actions/workflows/ansible-ci.yml/badge.svg)](https://github.com/nyaners01/homelab/actions/workflows/ansible-ci.yml)
+
 Домашняя инфраструктура: один сервер на Orange Pi Zero3, на нём nginx как
 обратный прокси и сервисы в Docker. Репозиторий хранит желаемое состояние
 конфигураций и Ansible, который их применяет.
