@@ -185,5 +185,5 @@ ansible/              Ansible, см. ansible/README.md
 
 Этапы и открытые задачи в [docs/plan.md](docs/plan.md), решения с аргументами
 в [docs/decisions/](docs/decisions/README.md),
-результаты ревью в [docs/review-2026-09-27.md](docs/review-2026-09-27.md),
+отчёты ревью в [docs/reviews/](docs/reviews/),
 учебный план развития инфраструктуры в [docs/roadmap.md](docs/roadmap.md).
